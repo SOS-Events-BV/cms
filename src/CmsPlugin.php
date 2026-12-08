@@ -25,6 +25,7 @@ use SOSEventsBV\Cms\Resources\Pages\PageResource;
 use SOSEventsBV\Cms\Resources\Products\ProductResource;
 use SOSEventsBV\Cms\Resources\Redirects\RedirectResource;
 use SOSEventsBV\Cms\Resources\Reviews\ReviewResource;
+use SOSEventsBV\Cms\Resources\Users\UserResource;
 use SOSEventsBV\Cms\Widgets\LastEditedPages;
 use SOSEventsBV\Cms\Widgets\ReviewStats;
 use Filament\Support\Enums\Platform;
@@ -36,6 +37,7 @@ class CmsPlugin implements Plugin
     protected bool $withEvents = true;
     protected bool $withProducts = true;
     protected bool $withAnnouncements = true;
+    protected bool $withUserManagement = true;
 
     protected array $additionalPageInputs = [];
 
@@ -66,6 +68,15 @@ class CmsPlugin implements Plugin
     public function withoutAnnouncements(): self
     {
         $this->withAnnouncements = false;
+        return $this;
+    }
+
+    /**
+     * Don't register the CMS user resource, so the website can register its own user management.
+     */
+    public function useOwnUserManagement(): self
+    {
+        $this->withUserManagement = false;
         return $this;
     }
 
@@ -100,6 +111,7 @@ class CmsPlugin implements Plugin
             $resources[] = ProductResource::class;
         }
         if ($this->withAnnouncements) $resources[] = AnnouncementResource::class;
+        if ($this->withUserManagement) $resources[] = UserResource::class;
 
         $panel
             ->plugins([
@@ -114,6 +126,7 @@ class CmsPlugin implements Plugin
                     $group->name => FilamentNavigationGroup::make(fn() => $group->getLabel()),
                 ])
                 ->all())
+            ->passwordReset() // Users set and change their own password via "Forgot password"
             ->spa() // Transitions between pages, smooth experience
             ->unsavedChangesAlerts() // Alert when changes are made and you wan't to quit the page
             ->sidebarCollapsibleOnDesktop() // Hide menu on desktop

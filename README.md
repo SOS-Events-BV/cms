@@ -240,8 +240,14 @@ CmsPlugin::make()
     ->withoutFaq()
     ->withoutEvents()
     ->withoutProducts() // also disables Categories
-    ->withoutAnnouncements(),
+    ->withoutAnnouncements()
+    ->useOwnUserManagement(), // don't register the CMS user resource, register your own instead
 ```
+
+The built-in user resource is only visible for users with the `admin` role. Users that log in with Microsoft get their
+roles from Microsoft Entra ID on every login, so their roles can't be changed in the CMS. A password can only be set when
+creating a user, afterwards users change their own password via "Forgot password" on the login page (enabled by the
+plugin).
 
 ### Additional page fields
 
