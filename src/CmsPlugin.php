@@ -98,12 +98,17 @@ class CmsPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
+        $widgets = [LastEditedPages::class];
+
         $resources = [
             PageResource::class,
             RedirectResource::class,
         ];
 
-        if ($this->withReviews) $resources[] = ReviewResource::class;
+        if ($this->withReviews) {
+            $resources[] = ReviewResource::class;
+            array_unshift($widgets, ReviewStats::class);
+        }
         if ($this->withFaq) $resources[] = FaqPageQuestionResource::class;
         if ($this->withEvents) $resources[] = EventResource::class;
         if ($this->withProducts) {
@@ -158,10 +163,7 @@ class CmsPlugin implements Plugin
                         ->disabled(),
                 ]
             ])
-            ->widgets([
-                ReviewStats::class,
-                LastEditedPages::class
-            ])
+            ->widgets($widgets)
             ->plugins([
                 StickySaveBarPlugin::make()
                     ->showOn(ShowOn::Dirty),
